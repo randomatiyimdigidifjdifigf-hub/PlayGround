@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Bilal'ın Krallığı</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="vignette"></div>
+<div id="hud">
+  <div class="top-left">
+    <div class="crest"><span>BK</span></div>
+    <div><div class="place"><b id="location">Kuzey Kapısı</b><small id="time">8:30 · Sabah</small></div></div>
+  </div>
+  <div class="top-right">
+    <button class="icon-btn" id="questBtn">📜<b id="questCount">1</b></button>
+    <button class="icon-btn" id="mapBtn">⌖</button>
+    <button class="icon-btn" id="invBtn">🎒</button>
+  </div>
+  <div class="bars">
+    <div class="bar hp"><i id="hpBar"></i><span>♥</span></div>
+    <div class="bar stam"><i id="stamBar"></i><span>↯</span></div>
+  </div>
+  <div class="coins">◉ <b id="coinCount">38</b></div>
+  <div id="crosshair"><i></i></div>
+  <div id="interact">Etkileşim</div>
+  <div id="toast"></div>
+  <div id="objective"><small>GÖREV</small><b id="objectiveText">Ahırdaki atları denetle</b></div>
+  <div id="touchMove" class="touch-zone"><div id="stick"></div></div>
+  <div id="touchLook" class="touch-zone"></div>
+  <div class="actions">
+    <button data-action="block" class="action shield">⬡<small>Kalkan</small></button>
+    <button data-action="attack" class="action sword">⚔<small>Vur</span></small></button>
+    <button data-action="interact" class="action interact">✋<small>Etkileş</small></button>
+    <button data-action="dodge" class="action dodge">➤<small>Kaçın</small></button>
+  </div>
+</div>
+
+<div id="pause" class="panel hidden">
+  <div class="panel-head"><button class="close">×</button><div><small>KAYIT DEFTERİ</small><h2>Erkekçe Yetenekler</h2></div></div>
+  <div class="tabs"><button class="active" data-tab="quest">Görevler</button><button data-tab="inventory">Envanter</button><button data-tab="map">Harita</button><button data-tab="status">Bilal</button></div>
+  <div id="panelBody"></div>
+</div>
+<div id="dialog" class="dialog hidden"><div id="speaker">Ahmet</div><div id="dialogText"></div><div id="dialogChoices"></div></div>
+<script src="game.js"></script>
+</body>
+</html>
