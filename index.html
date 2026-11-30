@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>Bilal City 2</title>
+  <style>
+    :root { color-scheme: dark; --cyan:#61f2ff; --yellow:#ffd45c; --ink:#07111f; }
+    * { box-sizing:border-box; }
+    html,body { width:100%; height:100%; margin:0; overflow:hidden; background:#050a12; font-family:Inter,system-ui,-apple-system,sans-serif; }
+    canvas { position:fixed; inset:0; width:100%; height:100%; touch-action:none; }
+    #hud { position:fixed; inset:0; pointer-events:none; z-index:3; }
+    .topbar { position:absolute; left:20px; right:20px; top:max(14px,env(safe-area-inset-top)); display:flex; align-items:flex-start; justify-content:space-between; }
+    .brand { color:white; font-weight:900; letter-spacing:-1px; font-size:21px; text-shadow:0 2px 12px #000; }
+    .brand small { display:block; color:var(--cyan); font-size:10px; letter-spacing:4px; margin-top:-2px; }
+    .stats { display:flex; gap:8px; }
+    .pill { min-width:96px; padding:9px 12px 8px; border:1px solid rgba(255,255,255,.14); background:rgba(4,13,24,.78); backdrop-filter:blur(8px); border-radius:10px; color:#dcecff; text-align:right; box-shadow:0 10px 30px rgba(0,0,0,.18); }
+    .pill b { display:block; color:white; font-size:17px; line-height:1; }
+    .pill span { color:#7e91a7; font-size:8px; font-weight:800; letter-spacing:1.5px; }
+    #mission { position:absolute; left:20px; top:82px; width:220px; padding:12px 14px; border-left:3px solid var(--yellow); background:linear-gradient(90deg,rgba(7,16,29,.88),rgba(7,16,29,.3)); color:white; border-radius:0 8px 8px 0; }
+    #mission small { color:var(--yellow); font-weight:900; letter-spacing:2px; }
+    #mission div { margin-top:4px; font-size:13px; }
+    #progress { width:100%; height:3px; margin-top:8px; background:rgba(255,255,255,.12); }
+    #progress i { display:block; height:100%; width:0%; background:var(--yellow); box-shadow:0 0 8px var(--yellow); }
+    #speed { position:absolute; right:24px; bottom:24px; width:112px; height:112px; border-radius:50%; border:1px solid rgba(97,242,255,.18); background:radial-gradient(circle,rgba(10,24,38,.78) 54%,rgba(4,10,18,.2)); display:grid; place-content:center; text-align:center; color:white; }
+    #speed b { font-size:28px; line-height:1; }
+    #speed span { color:var(--cyan); font-size:9px; letter-spacing:2px; }
+    #controls { position:fixed; z-index:4; left:18px; bottom:max(18px,env(safe-area-inset-bottom)); display:flex; gap:10px; }
+    .control { pointer-events:auto; width:70px; height:70px; border-radius:50%; border:1px solid rgba(255,255,255,.18); background:rgba(7,16,29,.68); color:white; backdrop-filter:blur(8px); font-size:25px; touch-action:none; -webkit-tap-highlight-color:transparent; }
+    .control.right { margin-left:0; }
+    #drive { position:fixed; z-index:4; right:18px; bottom:max(18px,env(safe-area-inset-bottom)); display:flex; gap:8px; }
+    #drive .control { width:76px; height:76px; border-radius:18px; }
+    #overlay { position:fixed; z-index:10; inset:0; display:grid; place-content:center; text-align:center; background:linear-gradient(135deg,rgba(3,8,16,.88),rgba(7,18,29,.72)); backdrop-filter:blur(7px); color:white; }
+    #overlay.hidden { display:none; }
+    .card { width:min(380px,calc(100vw - 40px)); }
+    .logo { font-size:13px; color:var(--cyan); letter-spacing:6px; font-weight:900; }
+    h1 { margin:5px 0 6px; font-size:55px; line-height:.95; letter-spacing:-4px; }
+    h1 em { display:block; color:var(--yellow); font-style:normal; }
+    #subtitle { color:#9ab0c4; margin:14px 0 24px; }
+    #start { pointer-events:auto; border:0; border-radius:9px; padding:15px 32px; background:var(--yellow); color:#161000; font-weight:950; letter-spacing:1px; cursor:pointer; box-shadow:0 12px 40px rgba(255,212,92,.18); }
+    .keys { margin-top:16px; color:#75889b; font-size:11px; }
+    @media (max-width:700px) {
+      .topbar { left:12px; right:12px; } .brand { font-size:16px; } .brand small { letter-spacing:2px; }
+      .stats { gap:5px; } .pill { min-width:70px; padding:7px 8px; } .pill b { font-size:14px; }
+      #mission { left:12px; top:70px; width:180px; padding:9px 10px; } #mission div { font-size:11px; }
+      #speed { right:14px; bottom:104px; width:82px; height:82px; } #speed b { font-size:21px; }
+      #controls { left:10px; bottom:max(10px,env(safe-area-inset-bottom)); } #controls .control { width:62px; height:62px; }
+      #drive { right:10px; bottom:max(10px,env(safe-area-inset-bottom)); } #drive .control { width:68px; height:68px; }
+      h1 { font-size:46px; } .keys { display:none; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <div id="hud">
+    <div class="topbar">
+      <div class="brand">BILAL CITY <small>2</small></div>
+      <div class="stats">
+        <div class="pill"><span>CREDITS</span><b id="credits">$0</b></div>
+        <div class="pill"><span>PICKUPS</span><b id="pickups">0 / 8</b></div>
+      </div>
+    </div>
+    <div id="mission"><small>ACTIVE RUN</small><div id="missionText">Collect 8 city cores</div><div id="progress"><i></i></div></div>
+    <div id="speed"><b id="speedNum">0</b><span>KM/H</span></div>
+  </div>
+  <div id="controls"><button class="control" id="left" aria-label="Turn left">‹</button><button class="control right" id="right" aria-label="Turn right">›</button></div>
+  <div id="drive"><button class="control" id="brake" aria-label="Brake">▼</button><button class="control" id="throttle" aria-label="Accelerate">▲</button></div>
+  <div id="overlay">
+    <div class="card"><div class="logo">NIGHT DISTRICT</div><h1>BILAL <em>CITY 2</em></h1><p id="subtitle">Race the clock. Collect every city core.</p><button id="start">START ENGINE</button><div class="keys">WASD / ARROW KEYS &nbsp;•&nbsp; TOUCH CONTROLS</div></div>
+  </div>
+<script>
+(() => {
+  const canvas=document.getElementById('game'), ctx=canvas.getContext('2d');
+  const overlay=document.getElementById('overlay'), startBtn=document.getElementById('start');
+  let W,H,DPR,active=false,won=false,over=false,last=0,time=75;
+  const keys={};
+  const world={w:2600,h:2600};
+  let cam={x:1300,y:1300};
+  const car={x:1300,y:2200,a:-Math.PI/2,v:0,r:14};
+  let credits=0,picked=0,inv=0,trail=[];
+  const pickups=[];
+  const traffic=[];
+
+  function resize(){ DPR=Math.min(devicePixelRatio||1,2); W=innerWidth; H=innerHeight; canvas.width=W*DPR; canvas.height=H*DPR; canvas.style.width=W+'px'; canvas.style.height=H+'px'; ctx.setTransform(DPR,0,0,DPR,0,0); }
+  addEventListener('resize',resize); resize();
+
+  function reset(){
+    Object.assign(car,{x:1300,y:2200,a:-Math.PI/2,v:0,r:14}); credits=0;picked=0;inv=0;time=75;won=false;over=false;trail=[];
+    pickups.length=0; traffic.length=0;
+    const spots=[[1300,1900],[930,1720],[1670,1720],[810,1320],[1780,1120],[1300,800],[600,700],[2050,620]];
+    spots.forEach((p,i)=>pickups.push({x:p[0],y:p[1],got:false,phase:i*.8}));
+    for(let i=0;i<18;i++){
+      const vertical=i%2===0; const lane=(i%4)*200+700;
+      traffic.push({x:vertical?lane:(i%3?300:2300),y:vertical?(i%5?300:2200):(lane-300),a:vertical?Math.PI/2:0,v:70+(i%5)*18,vertical,color:['#ef5d68','#7c91ff','#d5e06c','#9b70df'][i%4]});
+    }
+    updateHUD();
+  }
+
+  function updateHUD(){
+    document.getElementById('credits').textContent='$'+credits;
+    document.getElementById('pickups').textContent=picked+' / 8';
+    document.getElementById('progress').firstElementChild.style.width=(picked/8*100)+'%';
+  }
+
+  const roadPos=[400,800,1200,1600,2000];
+  function roadAt(x,y){ return roadPos.some(r=>Math.abs(x-r)<150)||roadPos.some(r=>Math.abs(y-r)<150); }
+
+  function update(dt){
+    if(!active||over||won)return;
+    time-=dt; if(time<=0){time=0;over=true;finish();}
+    const accel=(keys.ArrowUp||keys.w||keys.W||keys.throttle)?1:0;
+    const brake=(keys.ArrowDown||keys.s||keys.S||keys.brake)?1:0;
+    const left=(keys.ArrowLeft||keys.a||keys.A||keys.left)?1:0;
+    const right=(keys.ArrowRight||keys.d||keys.D||keys.right)?1:0;
+    car.v+= (accel*210-brake*300)*dt;
+    car.v*=Math.pow(brake?.94:.986,dt*60);
+    car.v=Math.max(-90,Math.min(310,car.v));
+    const steer=(right-left)*(0.9*(0.35+Math.min(Math.abs(car.v)/180,.65)))*(car.v>=0?1:-1);
+    car.a+=steer*dt;
+    car.x+=Math.cos(car.a)*car.v*dt; car.y+=Math.sin(car.a)*car.v*dt;
+    car.x=Math.max(20,Math.min(world.w-20,car.x)); car.y=Math.max(20,Math.min(world.h-20,car.y));
+    inv=Math.max(0,inv-dt);
+    if(!roadAt(car.x,car.y)) car.v*=Math.pow(.94,dt*60);
+    if(inv<=0){ for(const t of traffic){ if(Math.hypot(car.x-t.x,car.y-t.y)<30){ car.v*=-.45; credits=Math.max(0,credits-50); inv=1.3; updateHUD(); break; } } }
+    if(Math.abs(car.v)>35 && trail.length<220) trail.push({x:car.x,y:car.y,a:car.a,life:1});
+    trail.forEach(q=>q.life-=dt*.7); trail=trail.filter(q=>q.life>0);
+    for(const p of pickups){ if(!p.got&&Math.hypot(car.x-p.x,car.y-p.y)<32){p.got=true;picked++;credits+=250;time+=3;updateHUD(); if(picked===8){won=true;finish();}} }
+    for(const t of traffic){ t.x+=Math.cos(t.a)*t.v*dt;t.y+=Math.sin(t.a)*t.v*dt;if(t.x<-100)t.x=world.w+100;if(t.x>world.w+100)t.x=-100;if(t.y<-100)t.y=world.h+100;if(t.y>world.h+100)t.y=-100; }
+    cam.x+=(car.x-cam.x)*Math.min(1,dt*4); cam.y+=(car.y-cam.y)*Math.min(1,dt*4);
+  }
+
+  function finish(){
+    overlay.classList.remove('hidden');
+    if(won){ document.querySelector('.logo').textContent='DISTRICT SECURED'; document.querySelector('h1').innerHTML='RUN <em>COMPLETE</em>'; document.getElementById('subtitle').textContent='All cores collected • '+credits+' credits'; startBtn.textContent='RACE AGAIN'; }
+    else { document.querySelector('.logo').textContent='ENGINE DISABLED'; document.querySelector('h1').innerHTML='TIME <em>OUT</em>'; document.getElementById('subtitle').textContent=picked+' cores found • '+credits+' credits'; startBtn.textContent='TRY AGAIN'; }
+  }
+
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle='#09111c';ctx.fillRect(0,0,W,H);
+    ctx.save();ctx.translate(W/2-cam.x,H/2-cam.y);
+    ctx.fillStyle='#0b1722';ctx.fillRect(0,0,world.w,world.h);
+    ctx.strokeStyle='rgba(83,113,137,.035)';ctx.lineWidth=1;
+    for(let x=0;x<world.w;x+=80){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,world.h);ctx.stroke();}
+    for(let y=0;y<world.h;y+=80){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(world.w,y);ctx.stroke();}
+    for(let i=0;i<8;i++){ const x=i*400-100,y=i%2?200:800; ctx.fillStyle='#101f2b';ctx.fillRect(x,y,280,220);ctx.fillStyle='#152a38';ctx.fillRect(x+18,y+18,244,184); }
+    ctx.fillStyle='#26333d';
+    for(const r of roadPos){ctx.fillRect(r-150,0,300,world.h);ctx.fillRect(0,r-150,world.w,300);}
+    ctx.strokeStyle='#9badb83d';ctx.lineWidth=3;ctx.setLineDash([22,18]);
+    for(const r of roadPos){ctx.beginPath();ctx.moveTo(r,0);ctx.lineTo(r,world.h);ctx.stroke();ctx.beginPath();ctx.moveTo(0,r);ctx.lineTo(world.w,r);ctx.stroke();}
+    ctx.setLineDash([]);
+    for(const r of roadPos){ctx.strokeStyle='#ffd45c55';ctx.lineWidth=2;ctx.strokeRect(r-150,0,300,world.h);ctx.strokeRect(0,r-150,world.w,300);}
+    ctx.fillStyle='rgba(97,242,255,.08)';
+    for(let i=0;i<world.w;i+=140){ctx.fillRect(i,170,70,8);ctx.fillRect(i,430,70,8);ctx.fillRect(i,970,70,8);}
+    for(const q of trail){ctx.save();ctx.globalAlpha=q.life*.12;ctx.translate(q.x,q.y);ctx.rotate(q.a);ctx.fillStyle='#61f2ff';ctx.fillRect(-19,-7,38,14);ctx.restore();}
+    for(const p of pickups){ if(p.got)continue;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.phase+performance.now()/600);ctx.shadowBlur=18;ctx.shadowColor='#ffd45c';ctx.fillStyle='#ffd45c';ctx.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,r=i%2?8:15;const x=Math.cos(a)*r,y=Math.sin(a)*r;i?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.closePath();ctx.fill();ctx.restore();}
+    for(const t of traffic){ctx.save();ctx.translate(t.x,t.y);ctx.rotate(t.a);ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(-21,-10,42,20);ctx.fillStyle=t.color;ctx.fillRect(-18,-9,36,18);ctx.fillStyle='#c7eaff';ctx.fillRect(10,-7,5,5);ctx.fillRect(10,2,5,5);ctx.restore();}
+    ctx.save();ctx.translate(car.x,car.y);ctx.rotate(car.a); if(inv>0&&Math.floor(inv*12)%2)ctx.globalAlpha=.35;ctx.shadowBlur=18;ctx.shadowColor='#61f2ff';ctx.fillStyle='#dbeaf3';ctx.fillRect(-18,-11,36,22);ctx.fillStyle='#61f2ff';ctx.fillRect(-11,-9,18,18);ctx.fillStyle='#17202a';ctx.fillRect(-7,-7,9,14);ctx.fillStyle='#ffd45c';ctx.fillRect(-18,-8,4,4);ctx.fillRect(-18,4,4,4);ctx.restore();
+    ctx.restore();
+    const t=Math.max(0,time); const el=document.getElementById('speedNum');el.textContent=Math.round(Math.abs(car.v)*.72);
+    document.querySelector('.topbar').style.opacity=active?1:.7;
+    const mission=document.getElementById('missionText'); mission.textContent=t>0?'Collect 8 city cores':'Time out';
+  }
+
+  function loop(now){let dt=Math.min(.033,(now-last)/1000||0);last=now;update(dt);draw();requestAnimationFrame(loop);}requestAnimationFrame(loop);
+
+  function setKey(key,val){keys[key]=val;if(key==='left'||key==='right'||key==='throttle'||key==='brake')keys[key]=val;}
+  addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' ','w','a','s','d','W','A','S','D'].includes(e.key))e.prevent.preventDefault();keys[e.key]=true;});
+  addEventListener('keyup',e=>{keys[e.key]=false;});
+  function bind(id,key){const el=document.getElementById(id);const down=e=>{e.preventDefault();keys[key]=true};const up=e=>{e.preventDefault();keys[key]=false};el.addEventListener('pointerdown',down);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('pointerleave',up);}
+  bind('left','left');bind('right','right');bind('brake','brake');bind('throttle','throttle');
+  startBtn.onclick=()=>{reset();active=true;overlay.classList.add('hidden');last=performance.now();};
+  reset();
+})();
+</script>
+</body>
+</html>
