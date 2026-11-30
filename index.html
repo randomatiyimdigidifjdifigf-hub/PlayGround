@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0c0b09">
+<title>Bilal'in Krallığı: Kurtuluş</title>
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="game" aria-label="Oyun görüntüsü"></canvas>
+  <div id="grain"></div>
+  <div id="vignette"></div>
+  <div id="blood-overlay"></div>
+  <div id="damage-flash"></div>
+  <div id="fade"></div>
+
+  <!-- ================= TITLE ================= -->
+  <section id="title-screen" class="screen">
+    <div class="title-shade"></div>
+    <div class="title-crest" aria-hidden="true">
+      <svg viewBox="0 0 120 120"><path d="M60 4 106 22v34c0 30-19 48-46 60C33 104 14 86 14 56V22Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M60 14 96 28v28c0 24-15 39-36 49-21-10-36-25-36-49V28Z" fill="none" stroke="currentColor" stroke-width="1" opacity=".6"/><path d="M60 34v44M44 48h32M47 66h26" stroke="currentColor" stroke-width="2.4" fill="none"/><circle cx="60" cy="40" r="4" fill="currentColor"/></svg>
+    </div>
+    <div class="title-portrait" aria-hidden="true">
+      <div class="portrait-arch"><img src="./assets/bilal-reference.jpg" alt="Bilal"></div>
+      <span>BİLAL</span>
+      <small>DEMİRCİ ÇIRAĞI</small>
+    </div>
+    <div class="title-copy">
+      <p class="eyebrow">BİR ORTAÇAĞ HİKÂYESİ</p>
+      <h1>BİLAL'İN<br><span>KRALLIĞI</span></h1>
+      <div class="title-rule"><i></i><b>KURTULUŞ</b><i></i></div>
+      <p class="title-blurb">Çekiç sesleri arasında büyüyen bir çırak.<br>Toprak, borç ve ihanetle örülmüş bir dünya.<br>Ve karanlıkta açılan tek bir kapı.</p>
+      <div class="title-actions">
+        <button id="btn-start" class="btn btn-primary" aria-label="Start">Yolculuğa Başla</button>
+        <button id="btn-continue" class="btn btn-ghost hidden">Devam Et</button>
+        <button id="btn-title-help" class="btn btn-quiet">Kontroller</button>
+      </div>
+      <p class="title-foot">TÜRKÇE <span>•</span> BİRİNCİ ŞAHIS <span>•</span> MOBİL UYUMLU</p>
+    </div>
+    <aside class="title-aside">
+      <p class="aside-kicker">BÖLÜM I</p>
+      <h2>Köyün Kıyısı ve Çekiç Sesi</h2>
+      <p>Şafak sisi ocağın üstünde asılı kalır. Veysel Kalfa'nın örsünde demir dövülürken, ufukta atlıların gölgeleri belirir.</p>
+      <div class="aside-stat"><span>YER</span><b>Karaağaç Köyü</b></div>
+      <div class="aside-stat"><span>VAKİT</span><b>Şafak</b></div>
+      <div class="aside-stat"><span>DURUM</span><b>Huzursuz</b></div>
+    </aside>
+    <div id="loading" class="loading"><span></span>DÜNYA HAZIRLANIYOR</div>
+  </section>
+
+  <!-- ================= HUD ================= -->
+  <div id="hud" class="hidden">
+    <div id="hud-top">
+      <div class="vitals panel-dark">
+        <div class="vitals-crest" aria-hidden="true">
+          <svg viewBox="0 0 64 64"><path d="M32 3 57 12v18c0 16-10 25-25 31C17 55 7 46 7 30V12Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M32 17v28M21 27h22M23 38h18" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+        </div>
+        <div class="vitals-body">
+          <div class="bar-row"><span class="bar-icon">♥</span><div class="bar health"><i id="bar-health"></i></div><b id="health-num">100</b></div>
+          <div class="bar-row"><span class="bar-icon">ϟ</span><div class="bar stamina"><i id="bar-stamina"></i></div><b id="stamina-num">100</b></div>
+          <div id="status-chips" class="status-chips"></div>
+        </div>
+      </div>
+      <div id="clock" class="clock panel-dark">
+        <div class="clock-top"><span id="day-label">GÜN 1</span><span id="weather-label">SİS</span></div>
+        <div class="clock-time" id="time-label">06:10</div>
+        <div class="clock-phase" id="phase-label">ŞAFAK</div>
+        <div class="clock-track"><i id="clock-sun"></i></div>
+      </div>
+      <div class="purse panel-dark">
+        <div class="purse-row"><span class="coin" aria-hidden="true"></span><b id="coin-label">12</b><small>akçe</small></div>
+        <div class="purse-row weight"><span>YÜK</span><b id="weight-label">8.4</b><small>/ 24 kg</small></div>
+        <div class="purse-row standing"><span>İTİBAR</span><b id="standing-label">Yabancı</b></div>
+      </div>
+    </div>
+
+    <div id="compass"><div class="compass-line"></div><span id="compass-dir">K</span><div id="compass-markers"></div></div>
+
+    <div id="target-hud" class="hidden">
+      <div class="target-head"><b id="target-name">Haydut</b><span id="target-role">DÜŞMAN</span></div>
+      <div class="target-bar"><i id="target-fill"></i></div>
+    </div>
+
+    <div id="observe-panel" class="hidden">
+      <p class="menu-kicker">GÖZLEM MODU</p>
+      <div id="observe-body">Çevreyi incele.</div>
+    </div>
+
+    <div id="objective-card" class="panel-dark">
+      <p class="obj-kicker" id="act-label">BÖLÜM I</p>
+      <p class="obj-title" id="objective-title">Köyün Kıyısı ve Çekiç Sesi</p>
+      <p class="obj-text" id="objective-text">Veysel Kalfa ile konuş.</p>
+      <div class="obj-progress"><i id="objective-progress"></i></div>
+    </div>
+
+    <div id="stealth-indicator" class="hidden"><span class="eye">◉</span><div class="stealth-track"><i id="stealth-fill"></i></div><b id="stealth-label">GİZLİ</b></div>
+
+    <div id="bubbles"></div>
+    <div id="prompt" class="hidden"><span class="key" id="prompt-key">E</span><span id="prompt-text"></span></div>
+    <div id="crosshair"><i></i></div>
+
+    <div id="hotbar">
+      <button class="slot" data-slot="1"><span class="slot-key">1</span><span class="slot-ico">✚</span><span class="slot-count">3</span></button>
+      <button class="slot" data-slot="2"><span class="slot-key">2</span><span class="slot-ico">▰</span><span class="slot-count">2</span></button>
+      <button class="slot" data-slot="3"><span class="slot-key">3</span><span class="slot-ico">✦</span><span class="slot-count">1</span></button>
+      <button class="slot" data-slot="4"><span class="slot-key">4</span><span class="slot-ico">◈</span><span class="slot-count">0</span></button>
+    </div>
+
+    <div id="desktop-hints">
+      <span><b>WASD</b> hareket</span><span><b>Shift</b> koş</span><span><b>Ctrl</b> çömel</span><span><b>Sol tık</b> saldır</span><span><b>Sağ tık</b> blok</span><span><b>F</b> ağır vuruş</span><span><b>Boşluk</b> atıl</span><span><b>E</b> etkileşim</span><span><b>Q</b> gözlem</span><span><b>M</b> harita</span><span><b>I</b> envanter</span><span><b>J</b> kayıtlar</span><span><b>Esc</b> duraklat</span>
+    </div>
+
+    <div id="touch-ui">
+      <div id="joystick"><div id="joystick-knob"></div></div>
+      <div class="touch-actions">
+        <button class="tbtn t-attack" data-action="attack">VUR</button>
+        <button class="tbtn t-heavy" data-action="heavy">AĞIR</button>
+        <button class="tbtn t-block" data-action="block">BLOK</button>
+        <button class="tbtn t-dodge" data-action="dodge">ATIL</button>
+        <button class="tbtn t-interact" data-action="interact">E</button>
+        <button class="tbtn t-observe" data-action="observe">GÖZ</button>
+      </div>
+      <div class="touch-menu">
+        <button data-menu="pause">☰</button>
+        <button data-menu="map">HARİTA</button>
+        <button data-menu="inventory">ÇANTA</button>
+        <button data-menu="records">KAYIT</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= DIALOGUE ================= -->
+  <section id="dialogue" class="overlay hidden">
+    <div class="dlg-portrait"><img id="dlg-img" alt=""><canvas id="dlg-canvas" width="220" height="220"></canvas></div>
+    <div class="dlg-main">
+      <div class="dlg-name-row"><h3 id="dlg-name">Veysel Kalfa</h3><span id="dlg-role">Köy Demircisi</span></div>
+      <p id="dlg-text"></p>
+      <div id="dlg-choices" class="dlg-choices"></div>
+    </div>
+    <button id="dlg-close" class="dlg-close" aria-label="Kapat">✕</button>
+  </section>
+
+  <!-- ================= CUTSCENE ================= -->
+  <section id="cutscene" class="overlay hidden">
+    <div class="cine-bar top"></div><div class="cine-bar bottom"></div>
+    <div id="cine-caption" class="cine-caption"></div>
+    <div class="cine-skip"><button id="cine-next">Devam ▸</button><button id="cine-skip">Atla</button></div>
+  </section>
+
+  <!-- ================= PAUSE / MENUS ================= -->
+  <section id="pause-screen" class="overlay hidden">
+    <div class="menu-shell">
+      <header class="menu-head">
+        <div><p class="menu-kicker">BİLAL'İN DEFTERİ</p><h2 id="menu-title">Duraklatıldı</h2></div>
+        <button id="btn-resume" class="btn btn-primary">Devam Et</button>
+      </header>
+      <nav class="menu-tabs">
+        <button data-tab="map" class="active">Harita</button>
+        <button data-tab="inventory">Envanter</button>
+        <button data-tab="reputation">İtibar</button>
+        <button data-tab="records">Kayıtlar</button>
+        <button data-tab="settings">Ayarlar</button>
+      </nav>
+      <div class="menu-body">
+        <div class="menu-panel active" id="panel-map">
+          <div class="map-wrap">
+            <canvas id="map-canvas" width="900" height="620"></canvas>
+            <div id="map-tooltip" class="map-tooltip hidden"></div>
+          </div>
+          <aside class="map-side">
+            <h3>Hızlı Seyahat</h3>
+            <p class="muted">Keşfedilen noktalara güvenle seyahat et. Yol, zamanı ve dünyayı ilerletir.</p>
+            <div id="fast-travel-list"></div>
+            <div class="map-legend">
+              <span><i class="lg player"></i> Bilal</span><span><i class="lg quest"></i> Görev</span><span><i class="lg shop"></i> Dükkân</span><span><i class="lg city"></i> Şehir</span>
+            </div>
+          </aside>
+        </div>
+        <div class="menu-panel" id="panel-inventory">
+          <div class="inv-grid-wrap">
+            <div class="equipment">
+              <h3>Kuşanılan</h3>
+              <div class="equip-slots">
+                <div class="equip-slot" data-eq="weapon"><span>ANA SİLAH</span><b id="eq-weapon">—</b></div>
+                <div class="equip-slot" data-eq="secondary"><span>YAN SİLAH</span><b id="eq-secondary">—</b></div>
+                <div class="equip-slot" data-eq="armor"><span>ZIRH</span><b id="eq-armor">—</b></div>
+                <div class="equip-slot" data-eq="hands"><span>ELLER</span><b id="eq-hands">—</b></div>
+                <div class="equip-slot" data-eq="horse"><span>AT</span><b id="eq-horse">—</b></div>
+              </div>
+              <div class="inv-summary">
+                <div><span>Akçe</span><b id="inv-coins">12</b></div>
+                <div><span>Ağırlık</span><b id="inv-weight">0 / 24 kg</b></div>
+                <div><span>Durum</span><b id="inv-condition">Sağlam</b></div>
+              </div>
+              <div class="quick-assign"><h4>Hızlı Kuşak</h4><div id="quick-assign"></div></div>
+            </div>
+            <div class="bag">
+              <div class="bag-head"><h3>Çanta</h3><div class="bag-filter"><button class="active" data-filter="all">Tümü</button><button data-filter="weapon">Silah</button><button data-filter="armor">Zırh</button><button data-filter="use">Sarf</button><button data-filter="quest">Görev</button></div></div>
+              <div id="bag-grid" class="bag-grid"></div>
+              <div id="item-detail" class="item-detail"><p class="muted">Bir eşya seç.</p></div>
+            </div>
+          </div>
+        </div>
+        <div class="menu-panel" id="panel-reputation">
+          <div class="rep-head"><h3>İtibar ve Nam</h3><p>İnsanlar seni yaptıklarınla hatırlar. Kan, çamur ve altın; hepsi iz bırakır.</p></div>
+          <div class="rep-standing" id="rep-standing"></div>
+          <div id="rep-bars" class="rep-bars"></div>
+          <div class="rep-cols">
+            <div><h4>Suç Dosyası</h4><div id="rep-crime"></div></div>
+            <div><h4>Bilinen Alışkanlıklar</h4><div id="rep-habits"></div></div>
+          </div>
+        </div>
+        <div class="menu-panel" id="panel-records">
+          <nav class="record-tabs"><button class="active" data-rec="quest">Görev</button><button data-rec="crime">Suç</button><button data-rec="people">Kişiler</button><button data-rec="world">Dünya</button></nav>
+          <div id="record-body" class="record-body"></div>
+        </div>
+        <div class="menu-panel" id="panel-settings">
+          <div class="settings">
+            <label>Müzik <input id="set-music" type="range" min="0" max="100" value="55"><b id="set-music-v">55</b></label>
+            <label>Efektler <input id="set-sfx" type="range" min="0" max="100" value="80"><b id="set-sfx-v">80</b></label>
+            <label>Grafik <select id="set-quality"><option value="high">Yüksek</option><option value="medium" selected>Dengeli</option><option value="low">Düşük</option></select></label>
+            <label>Kontroller <button id="btn-help" class="btn btn-ghost">Kontrol Tablosu</button></label>
+            <div class="save-row"><button id="btn-save" class="btn btn-primary">Oyunu Kaydet</button><button id="btn-title" class="btn btn-ghost">Ana Menü</button></div>
+            <p class="muted">Bilal'in Krallığı — Türkçe, birinci şahıs, dokunmatik uyumlu. Sürüm 1.0</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SHOP ================= -->
+  <section id="shop-screen" class="overlay hidden">
+    <div class="shop-shell">
+      <header class="shop-head"><div><p class="menu-kicker" id="shop-kicker">MEYHANE</p><h2 id="shop-title">Meyhane</h2></div><div class="shop-purse"><span class="coin"></span><b id="shop-coins">12</b> akçe</div><button id="shop-close" class="btn btn-ghost">Kapat</button></header>
+      <div class="shop-body">
+        <div class="shop-col"><h3>Satın Al</h3><div id="shop-buy" class="shop-list"></div></div>
+        <div class="shop-col"><h3>Sat</h3><div id="shop-sell" class="shop-list"></div></div>
+        <aside class="shop-info"><h3 id="shop-owner">Sahip</h3><p id="shop-desc"></p><div id="shop-mood"></div></aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= LOOT ================= -->
+  <section id="loot-screen" class="overlay hidden">
+    <div class="loot-shell">
+      <header><div><p class="menu-kicker">YAĞMA</p><h2 id="loot-title">Ceset</h2></div><button id="loot-close" class="btn btn-ghost">Kapat</button></header>
+      <div id="loot-list" class="loot-list"></div>
+      <p class="loot-foot">Gördüğün her şeyi alma. Bazı gözler karanlıkta bile açıktır.</p>
+    </div>
+  </section>
+
+  <!-- ================= PICKPOCKET ================= -->
+  <section id="pickpocket" class="overlay hidden">
+    <div class="pick-shell">
+      <p class="menu-kicker">YANKESİCİLİK</p>
+      <h2 id="pick-name">Kâtip Servet</h2>
+      <p class="muted">İğneyi yeşil aralıkta durdur. Tereddüt, elin titremesidir.</p>
+      <div class="pick-track"><div id="pick-zone"></div><div id="pick-needle"></div></div>
+      <div class="pick-actions"><button id="pick-try" class="btn btn-primary">Uzan</button><button id="pick-cancel" class="btn btn-ghost">Vazgeç</button></div>
+      <p id="pick-result"></p>
+    </div>
+  </section>
+
+  <!-- ================= HELP ================= -->
+  <section id="help-screen" class="overlay hidden">
+    <div class="help-shell">
+      <header><div><p class="menu-kicker">KONTROLLER</p><h2>Nasıl Oynanır</h2></div><button id="help-close" class="btn btn-ghost">Kapat</button></header>
+      <div class="help-cols">
+        <div><h3>Bilgisayar</h3><ul><li><b>WASD</b> hareket</li><li><b>Shift</b> koş</li><li><b>Ctrl</b> çömel / gizlen</li><li><b>Sol tık</b> hafif saldırı</li><li><b>Sağ tık</b> blok / savuştur</li><li><b>F</b> ağır vuruş</li><li><b>Boşluk</b> atıl</li><li><b>E</b> etkileşim / konuş / yağmala</li><li><b>Q</b> gözlem modu</li><li><b>M</b> harita, <b>I</b> envanter, <b>J</b> kayıtlar</li><li><b>1–4</b> hızlı eşya, <b>Esc</b> duraklat</li></ul></div>
+        <div><h3>Dokunmatik</h3><ul><li>Sol başparmak: yürüme çubuğu</li><li>Sağ taraf: bakış için sürükle</li><li>VUR: hafif saldırı</li><li>AĞIR: ağır vuruş</li><li>BLOK: kalkan / savuşturma</li><li>ATIL: yana atıl</li><li>E: etkileşim, konuşma, yağma</li><li>GÖZ: gözlem modu</li><li>Üst düğmeler: menü, harita, çanta, kayıt</li></ul></div>
+      </div>
+      <p class="help-note">İpucu: Ağır vuruşlar daha çok stamina ister. Nefesin tükendiğinde bloğun düşer; geri çekil, nefes al, sonra saldır.</p>
+    </div>
+  </section>
+
+  <!-- ================= DEATH / ENDING ================= -->
+  <section id="death-screen" class="overlay hidden">
+    <div class="death-inner">
+      <p class="menu-kicker">KARANLIK SENİ ALDI</p>
+      <h2>Bir çırak daha düşer.</h2>
+      <p id="death-text">Köydeki ocak hâlâ yanıyor. Ama sen değilsin.</p>
+      <button id="btn-respawn" class="btn btn-primary">Son Kayda Dön</button>
+    </div>
+  </section>
+
+  <section id="ending-screen" class="overlay hidden">
+    <div class="ending-inner">
+      <p class="menu-kicker">BÖLÜM V — ŞAFAK</p>
+      <h1>KURTULUŞ</h1>
+      <div class="ending-rule"></div>
+      <p id="ending-text">Surların üstünde ilk ışık belirir. Duman dağılır, çekiç sesi yeniden duyulur. Bilal artık köyün çırağı değildir.</p>
+      <div id="ending-stats" class="ending-stats"></div>
+      <button id="btn-ending" class="btn btn-primary">Yeniden Oyna</button>
+    </div>
+  </section>
+
+  <div id="toast-stack"></div>
+  <div id="rotate-hint" class="hidden">En iyi deneyim için cihazını yatay tut.</div>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
