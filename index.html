@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#0d0a07" />
+<title>Bilal'in Krallığı — Kingdom Come Deliverance</title>
+<link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+<div id="game">
+  <canvas id="scene"></canvas>
+
+  <div id="vignette"></div>
+  <div id="bloodOverlay"></div>
+  <div id="damageFlash"></div>
+  <div id="drunkOverlay"></div>
+  <div id="lowHealth"></div>
+
+  <!-- ================= HUD ================= -->
+  <div id="hud" class="hidden">
+    <div id="compassWrap">
+      <canvas id="compassCanvas" width="640" height="54"></canvas>
+    </div>
+
+    <div id="topLeft">
+      <div id="locationName">Akçam Köyü</div>
+      <div id="clockLine"><span id="clock">08:00</span><span class="dot">·</span><span id="dayLine">Pazartesi</span></div>
+    </div>
+
+    <div id="topRight">
+      <div id="questTracker" class="hidden">
+        <div class="qt-title">GÖREV</div>
+        <div id="questName"></div>
+        <div id="questObjective"></div>
+      </div>
+      <div id="reputationMini"></div>
+    </div>
+
+    <div id="bottomLeft">
+      <div class="vitals">
+        <div class="bar-row"><span class="bar-label">CAN</span><div class="bar"><div id="healthBar" class="fill health"></div></div><span id="healthText" class="bar-num">100</span></div>
+        <div class="bar-row"><span class="bar-label">NEFES</span><div class="bar"><div id="staminaBar" class="fill stamina"></div></div><span id="staminaText" class="bar-num">100</span></div>
+      </div>
+      <div id="statusLine"><span id="stanceIcon">⚔</span> <span id="stanceText">Kılıç</span> <span class="sep">|</span> <span id="weightText">0/28</span> <span class="sep">|</span> <span id="woundText"></span></div>
+    </div>
+
+    <div id="bottomRight">
+      <div id="coinLine"><span class="coin-icon">◉</span> <span id="coinCount">0</span> akçe</div>
+      <div id="armorLine">Zırh: yok</div>
+    </div>
+
+    <div id="stealthEye" class="hidden"><span class="eye-shape"></span><span id="stealthText">Gizli</span></div>
+    <div id="crosshair"><div class="dot"></div><div class="ring"></div></div>
+    <div id="hitmarker"></div>
+
+    <div id="interactionPrompt" class="hidden"><span class="key" id="interactKey">E</span><span id="interactText"></span></div>
+    <div id="notifications"></div>
+    <div id="observationLabels"></div>
+
+    <div id="siegeWrap" class="hidden">
+      <div id="siegeTitle">TÜRKBEL KUŞATMASI</div>
+      <div class="siege-bar"><div id="siegeBar"></div></div>
+      <div id="siegeInfo">Şehir savunması</div>
+    </div>
+
+    <div id="dialogueHint" class="hidden">Konuşmak için <b>E</b></div>
+  </div>
+
+  <!-- ================= DOKUNMATİK ================= -->
+  <div id="touchControls" class="hidden">
+    <div id="joystick"><div id="stick"></div></div>
+    <div id="touchButtons">
+      <button class="tbtn atk" data-act="attack" aria-label="Hafif saldırı">⚔</button>
+      <button class="tbtn heavy" data-act="heavy" aria-label="Ağır saldırı">✦</button>
+      <button class="tbtn block" data-act="block" aria-label="Blok">🛡</button>
+      <button class="tbtn dodge" data-act="dodge" aria-label="Kaçın">↯</button>
+      <button class="tbtn interact" data-act="interact" aria-label="Etkileşim">✋</button>
+      <button class="tbtn aim" data-act="aim" aria-label="Nişan al">◎</button>
+      <button class="tbtn torch" data-act="torch" aria-label="Meşale">🔥</button>
+    </div>
+    <div id="touchTop">
+      <button class="ticon" data-act="inventory" aria-label="Envanter">🎒</button>
+      <button class="ticon" data-act="map" aria-label="Harita">🗺</button>
+      <button class="ticon" data-act="journal" aria-label="Kayıtlar">📜</button>
+      <button class="ticon" data-act="pause" aria-label="Duraklat">☰</button>
+    </div>
+    <button id="crouchBtn" class="ticon" data-act="crouch" aria-label="Eğil">▼</button>
+    <button id="sprintBtn" class="ticon" data-act="sprint" aria-label="Koş">»</button>
+  </div>
+
+  <!-- ================= BAŞLANGIÇ ================= -->
+  <div id="startScreen" class="screen">
+    <div class="start-bg"></div>
+    <div class="start-content">
+      <div class="start-kicker">TARİHÎ AKSİYON-RPG</div>
+      <h1 class="game-title"><span class="small">BİLAL'İN</span><span class="big">KRALLIĞI</span></h1>
+      <div class="game-sub">KINGDOM COME DELIVERANCE</div>
+      <div class="start-rule"></div>
+      <p class="start-tagline">“Kılıç kesmez, açlık keser. Vergi defteri ise her ikisinden de derindir.”</p>
+      <div class="start-buttons">
+        <button id="btnNewGame" class="btn primary" aria-label="Start">Yeni Oyun</button>
+        <button id="btnContinue" class="btn" disabled>Devam Et</button>
+        <button id="btnSettings" class="btn">Ayarlar</button>
+        <button id="btnControls" class="btn">Kontroller</button>
+      </div>
+      <div class="start-meta">
+        <span>Akçam Köyü · Türkbel · 1403</span>
+        <span class="sep">|</span>
+        <span>FPP · Mobil Uyumlu · Türkçe</span>
+      </div>
+    </div>
+    <div class="start-footer">Bir Ortaçağ Simülasyonu · Ses açıkken oynayın · Kayıt otomatik yapılır</div>
+  </div>
+
+  <!-- ================= DURAKLAT ================= -->
+  <div id="pauseMenu" class="screen overlay hidden">
+    <div class="panel menu-panel">
+      <div class="panel-head"><span class="ornament">✦</span><h2>DURAKLATILDI</h2><span class="ornament">✦</span></div>
+      <div class="menu-buttons">
+        <button class="btn primary" data-menu="resume">Devam Et</button>
+        <button class="btn" data-menu="inventory">Envanter</button>
+        <button class="btn" data-menu="map">Harita ve Hızlı Seyahat</button>
+        <button class="btn" data-menu="journal">Kayıt Defteri</button>
+        <button class="btn" data-menu="save">Oyunu Kaydet</button>
+        <button class="btn" data-menu="load">Kayıt Yükle</button>
+        <button class="btn" data-menu="settings">Ayarlar</button>
+        <button class="btn" data-menu="controls">Kontroller</button>
+        <button class="btn danger" data-menu="quit">Ana Menüye Dön</button>
+      </div>
+      <div class="menu-note">Bilal’in dünyası sen dururken de dönmeye devam eder.</div>
+    </div>
+  </div>
+
+  <!-- ================= ENVANTER ================= -->
+  <div id="inventoryScreen" class="screen overlay hidden">
+    <div class="panel wide-panel">
+      <div class="panel-head"><span class="ornament">✦</span><h2>ENVANTER</h2><button class="close-btn" data-close="inventory">✕</button></div>
+      <div class="inv-layout">
+        <div class="inv-col equip-col">
+          <h3>KUŞANIM</h3>
+          <div id="equipSlots"></div>
+          <div id="charStats"></div>
+          <div id="equipSummary"></div>
+        </div>
+        <div class="inv-col items-col">
+          <div class="inv-toolbar">
+            <span id="weightInfo">Ağırlık 0 / 28</span>
+            <span id="coinInfo">0 akçe</span>
+            <span id="filterInfo">Tümü</span>
+          </div>
+          <div id="itemGrid" class="item-grid"></div>
+        </div>
+        <div class="inv-col detail-col">
+          <h3>SEÇİLİ EŞYA</h3>
+          <div id="itemDetail"><div class="empty-note">Bir eşya seç.</div></div>
+          <div id="itemActions"></div>
+          <div class="inv-help">Ağırlık sınırını aşarsan yavaşlarsın. Çalınmış mallar şüphe çeker.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= HARİTA ================= -->
+  <div id="mapScreen" class="screen overlay hidden">
+    <div class="panel wide-panel map-panel">
+      <div class="panel-head"><span class="ornament">✦</span><h2>HARİTA · HIZLI SEYAHAT</h2><button class="close-btn" data-close="map">✕</button></div>
+      <div class="map-layout">
+        <div class="map-wrap"><canvas id="mapCanvas" width="900" height="620"></canvas><div id="mapPlayerPin"></div></div>
+        <div class="map-side">
+          <div id="mapClock"></div>
+          <div id="mapHint">Keşfedilmiş bir yere hızlı seyahat edebilirsin. Yol boyunca zaman geçer; haydutlar pusuya yatabilir.</div>
+          <div id="locationList"></div>
+          <div class="map-legend"><span><i class="lg player"></i> Sen</span><span><i class="lg quest"></i> Görev</span><span><i class="lg town"></i> Yerleşim</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= KAYIT DEFTERİ ================= -->
+  <div id="journalScreen" class="screen overlay hidden">
+    <div class="panel wide-panel">
+      <div class="panel-head"><span class="ornament">✦</span><h2>KAYIT DEFTERİ</h2><button class="close-btn" data-close="journal">✕</button></div>
+      <div class="journal-layout">
+        <div class="journal-col">
+          <h3>GÖREVLER</h3>
+          <div id="questList"></div>
+        </div>
+        <div class="journal-col">
+          <h3>İTİBAR & KAYITLAR</h3>
+          <div id="reputationPanel"></div>
+          <div id="recordsPanel"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= DİYALOG ================= -->
+  <div id="dialogueScreen" class="screen dialogue-screen hidden">
+    <div class="dialogue-box">
+      <div class="dlg-portrait"><div id="dlgInitial">B</div></div>
+      <div class="dlg-body">
+        <div class="dlg-head"><span id="dlgName">Bahri</span><span id="dlgTitle">Demirci</span></div>
+        <div id="dlgText"></div>
+        <div id="dlgOptions"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TİCARET ================= -->
+  <div id="tradeScreen" class="screen overlay hidden">
+    <div class="panel wide-panel">
+      <div class="panel-head"><span class="ornament">✦</span><h2 id="tradeTitle">TİCARET</h2><button class="close-btn" data-close="trade">✕</button></div>
+      <div class="trade-top"><span id="tradeCoins">0 akçe</span><span id="tradeRep"></span><span id="tradeHint">Alış fiyatı yüksek, satış fiyatı düşük. Pazarlık kısıtlı.</span></div>
+      <div class="trade-layout">
+        <div class="trade-col"><h3 id="merchantName">Satıcı</h3><div id="merchantItems" class="trade-list"></div></div>
+        <div class="trade-col"><h3>Senin Malın</h3><div id="playerItems" class="trade-list"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= YAĞMA ================= -->
+  <div id="lootScreen" class="screen overlay hidden">
+    <div class="panel loot-panel">
+      <div class="panel-head"><span class="ornament">✦</span><h2 id="lootTitle">SANDIK</h2><button class="close-btn" data-close="loot">✕</button></div>
+      <div id="lootMeta"></div>
+      <div id="lootItems" class="trade-list"></div>
+      <div class="loot-footer"><button id="lootAll" class="btn small">Hepsini Al</button><button class="btn small" data-close="loot">Kapat</button></div>
+    </div>
+  </div>
+
+  <!-- ================= ÖLÜM ================= -->
+  <div id="deathScreen" class="screen overlay hidden death-screen">
+    <div class="death-content">
+      <div class="death-kicker">KAN TOPRAĞA KARIŞTI</div>
+      <h1>ÖLDÜN</h1>
+      <p id="deathText">Akçam’ın çamuru seni yuttu. Ama hikâye bitmedi.</p>
+      <div class="death-stats" id="deathStats"></div>
+      <div class="menu-buttons">
+        <button class="btn primary" id="btnRespawn">Son Kayıttan Devam Et</button>
+        <button class="btn" id="btnDeathMenu">Ana Menü</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= ZAFER ================= -->
+  <div id="victoryScreen" class="screen overlay hidden victory-screen">
+    <div class="victory-content">
+      <div class="victory-kicker">TÜRKBEL'İN KADERİ</div>
+      <h1 id="victoryTitle">ŞEHİR KURTULDU</h1>
+      <p id="victoryText"></p>
+      <div class="death-stats" id="victoryStats"></div>
+      <div class="menu-buttons">
+        <button class="btn primary" id="btnVictoryContinue">Dünyada Kal</button>
+        <button class="btn" id="btnVictoryMenu">Ana Menü</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= AYARLAR ================= -->
+  <div id="settingsScreen" class="screen overlay hidden">
+    <div class="panel menu-panel">
+      <div class="panel-head"><span class="ornament">✦</span><h2>AYARLAR</h2><button class="close-btn" data-close="settings">✕</button></div>
+      <div class="settings-list">
+        <label class="setting"><span>Müzik</span><input id="setMusic" type="range" min="0" max="1" step="0.05" value="0.34"><b id="setMusicVal">34%</b></label>
+        <label class="setting"><span>Ses Efektleri</span><input id="setSfx" type="range" min="0" max="1" step="0.05" value="0.6"><b id="setSfxVal">60%</b></label>
+        <label class="setting"><span>Ortam Sesi</span><input id="setAmb" type="range" min="0" max="1" step="0.05" value="0.3"><b id="setAmbVal">30%</b></label>
+        <label class="setting"><span>Grafik Kalitesi</span><select id="setQuality"><option value="high">Yüksek</option><option value="medium">Orta</option><option value="low">Düşük</option></select></label>
+        <label class="setting"><span>Dokunmatik Kontroller</span><select id="setTouch"><option value="auto">Otomatik</option><option value="on">Açık</option><option value="off">Kapalı</option></select></label>
+        <label class="setting"><span>Fare Hassasiyeti</span><input id="setSens" type="range" min="0.5" max="2" step="0.1" value="1"><b id="setSensVal">1.0</b></label>
+        <label class="setting"><span>Kamera Sarsıntısı</span><input id="setShake" type="range" min="0" max="1" step="0.1" value="0.8"><b id="setShakeVal">80%</b></label>
+      </div>
+      <div class="menu-note">Değişiklikler anında uygulanır ve kaydedilir.</div>
+    </div>
+  </div>
+
+  <!-- ================= KONTROLLER ================= -->
+  <div id="controlsScreen" class="screen overlay hidden">
+    <div class="panel wide-panel controls-panel">
+      <div class="panel-head"><span class="ornament">✦</span><h2>KONTROLLER</h2><button class="close-btn" data-close="controls">✕</button></div>
+      <div class="controls-grid">
+        <div><h3>Masaüstü</h3>
+          <p><b>W A S D</b> — Yürü</p><p><b>Shift</b> — Koş</p><p><b>C / Ctrl</b> — Eğil</p><p><b>Sol Tık</b> — Hafif saldırı</p>
+          <p><b>Sağ Tık</b> — Blok / Nişan</p><p><b>Alt</b> — Kaçın</p><p><b>E</b> — Etkileşim</p><p><b>F</b> — Meşale</p>
+          <p><b>Q</b> — Gözlem</p><p><b>Tab / I</b> — Envanter</p><p><b>M</b> — Harita</p><p><b>J</b> — Kayıt Defteri</p><p><b>Esc</b> — Duraklat</p>
+        </div>
+        <div><h3>Mobil</h3>
+          <p><b>Sol çubuk</b> — Yürü</p><p><b>Sağ ekranı sürükle</b> — Bak</p><p><b>⚔</b> — Hafif saldırı</p><p><b>✦</b> — Ağır saldırı</p>
+          <p><b>🛡</b> — Blok</p><p><b>↯</b> — Kaçın</p><p><b>✋</b> — Etkileşim / Konuş</p><p><b>◎</b> — Nişan al</p>
+          <p><b>🔥</b> — Meşale</p><p><b>🎒 / 🗺 / 📜</b> — Menüler</p><p><b>▼</b> — Eğil</p><p><b>»</b> — Koş</p>
+        </div>
+        <div><h3>İpuçları</h3>
+          <p>• Gece hırsızlık daha kolaydır; ama meşalesiz göremezsin.</p>
+          <p>• Eğilerek yaklaşmak görülme mesafeni yarıya indirir.</p>
+          <p>• Kalkan bloklarken nefesini tüketir. Ağır saldırılar bloku kırar.</p>
+          <p>• Ağırlık sınırını aşarsan kaçamazsın.</p>
+          <p>• Suç işlersen itibarın düşer, ödül (bounty) artar. Zamanla azalır.</p>
+          <p>• At üstünde hızlı seyahat edemezsin; önce in.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="loadingScreen" class="screen hidden">
+    <div class="load-content">
+      <div class="load-kicker">AKÇAM'A GİDEN YOL</div>
+      <h2>YÜKLENİYOR</h2>
+      <div class="load-bar"><div id="loadFill"></div></div>
+      <div id="loadText">Dünya kuruluyor...</div>
+    </div>
+  </div>
+</div>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>
