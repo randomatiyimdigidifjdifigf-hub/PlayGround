@@ -33,6 +33,7 @@ export class UI {
     this.notifId = 0;
     this.dialogueOptions = [];
     this.mapLocations = [];
+    this.returnState = 'playing';
     this.bindStatic();
     this.bindSettings();
     this.bindTouch();

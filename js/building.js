@@ -251,6 +251,11 @@ export function createHouse(ctx, opts) {
 
   // iç mekân
   if (enterable) {
+    // Kapalı mekânın üstünü kapat; aksi hâlde çatı arasından gökyüzü görünüyor.
+    mesh(g, new THREE.PlaneGeometry(w - 0.12, d - 0.12), new THREE.MeshStandardMaterial({ color: 0x3a2a1c, roughness: 1, side: THREE.DoubleSide }), 0, H - 0.04, 0, Math.PI / 2, 0, 0, false);
+    for (const bz of [-d * 0.32, 0, d * 0.32]) {
+      mesh(g, new THREE.BoxGeometry(w - 0.2, 0.11, 0.13), M.darkWood, 0, H - 0.12, bz, 0, 0, 0, false);
+    }
     if (interior === 'tavern') {
       // bar
       mesh(g, new THREE.BoxGeometry(4.4, 1.05, 0.7), M.wood, -w * 0.12, 0.53, -d * 0.25);

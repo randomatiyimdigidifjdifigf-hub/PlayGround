@@ -49,14 +49,15 @@ export class Animal {
   get alive() { return !this.dead; }
 
   update(dt) {
+    const p = this.game.player;
+    const pd = dist(this.pos.x, this.pos.z, p.pos.x, p.pos.z);
+    this.group.visible = pd < 85;
     if (this.dead) {
       this.deathT += dt;
       this.model.rotation.z = Math.min(Math.PI / 2, this.deathT * 3.4);
       this.group.position.y = this.game.world.groundHeightAt(this.pos.x, this.pos.z);
       return;
     }
-    const p = this.game.player;
-    const pd = dist(this.pos.x, this.pos.z, p.pos.x, p.pos.z);
     const skittish = this.type === 'deer' || this.type === 'rabbit' || this.type === 'chicken';
     let speed = 0;
     let tx = this.target.x, tz = this.target.z;

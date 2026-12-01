@@ -3,6 +3,7 @@ import { materials } from './textures.js';
 import { createTerrain, createSky, createRoads, createNature, createFields, heightAt, CITY, VILLAGE, WATER_LEVEL } from './worldbase.js';
 import { createHouse, createSmithy, createStable, createChurch, createKeep, createCityWall, createGate } from './building.js';
 import { well, marketStall, bench, barrel, crate, sack, cart, haystack, fence, lantern, campfire, tent, gravestone, gallows, bridge, weaponRack, table, waterwheel, pileOfSacks } from './props.js';
+import { batchStaticMeshes } from './staticbatch.js';
 
 export function createWorld(scene) {
   const group = new THREE.Group();
@@ -242,6 +243,17 @@ export function createWorld(scene) {
     if (x > CITY.x1 + 1 && x < CITY.x2 - 1 && z > CITY.z1 + 1 && z < CITY.z2 - 1) h += 0.02;
     return h;
   }
+
+  // Statik dünyayı malzemeye göre birleştir. Dinamik nesneler korunur.
+  const dynamicRoots = [
+    sky.moon,
+    ...containers.map(c => c.mesh),
+    ...pickups.map(p => p.mesh),
+    ...fires.map(f => f.group),
+    ...wheels,
+    ...banners
+  ];
+  batchStaticMeshes(group, dynamicRoots);
 
   const sun = sky.sun;
   return {

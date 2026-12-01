@@ -51,7 +51,7 @@ export class Player {
 
     // sağ kol
     const right = this.rightArm = new THREE.Group();
-    right.position.set(0.30, -0.33, -0.52);
+    right.position.set(0.36, -0.36, -0.5);
     vm.add(right);
     const upper = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.09, 0.5, 7), sleeveMat);
     upper.position.set(0.06, -0.2, 0.2); upper.rotation.set(0.9, 0, -0.25); upper.castShadow = false; right.add(upper);
@@ -59,27 +59,28 @@ export class Player {
     fore.position.set(0.015, -0.06, 0.03); fore.rotation.set(1.25, 0, -0.1); right.add(fore);
     const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.062, 0.07, 7), makeMat(0x3a2a1c));
     cuff.position.set(0.005, 0.04, -0.03); cuff.rotation.x = 1.1; right.add(cuff);
-    const handR = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.1, 0.09), glove);
-    handR.position.set(0, 0.06, -0.07); handR.rotation.x = 0.2; right.add(handR);
+    const handR = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.08, 0.075), glove);
+    handR.position.set(0, 0.055, -0.07); handR.rotation.x = 0.25; right.add(handR);
     // kan/çamur lekesi
     const stain = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.06, 0.01), makeMat(0x3a1010));
     stain.position.set(-0.04, 0.02, -0.02); right.add(stain);
 
     // sol kol
     const left = this.leftArm = new THREE.Group();
-    left.position.set(-0.29, -0.34, -0.5);
+    left.position.set(-0.36, -0.38, -0.48);
     vm.add(left);
     const upperL = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.085, 0.48, 7), sleeveMat);
     upperL.position.set(-0.05, -0.2, 0.19); upperL.rotation.set(0.95, 0, 0.25); left.add(upperL);
     const foreL = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.065, 0.3, 7), sleeveMat);
     foreL.position.set(-0.02, -0.06, 0.02); foreL.rotation.set(1.25, 0, 0.1); left.add(foreL);
-    const handL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.1, 0.09), glove);
-    handL.position.set(0, 0.05, -0.06); left.add(handL);
+    const handL = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.075, 0.07), glove);
+    handL.position.set(0, 0.045, -0.06); left.add(handL);
 
     // silah yuvası
     this.weaponMount = new THREE.Group();
-    this.weaponMount.position.set(0.01, 0.1, -0.1);
-    this.weaponMount.rotation.set(0.15, 0.15, 0.3);
+    this.weaponMount.position.set(0.005, 0.055, -0.085);
+    // Bıçağın geniş yüzü kameraya dönük olsun; hafif öne ve içe eğik tutulur.
+    this.weaponMount.rotation.set(-0.62, 1.5, 0.22);
     right.add(this.weaponMount);
     this.weaponModel = null;
 
@@ -117,7 +118,7 @@ export class Player {
     if (def && !def.ranged) {
       const kind = this.weaponId.includes('axe') ? 'axe' : this.weaponId.includes('mace') ? 'mace' : this.weaponId.includes('dagger') ? 'dagger' : 'sword';
       this.weaponModel = createWeapon(kind, def.atk > 14 ? 1.2 : 1);
-      this.weaponModel.scale.setScalar(kind === 'dagger' ? 0.8 : 0.72);
+      this.weaponModel.scale.setScalar(kind === 'dagger' ? 0.6 : 0.42);
       this.weaponModel.position.set(0, -0.02, 0);
       this.weaponMount.add(this.weaponModel);
     }

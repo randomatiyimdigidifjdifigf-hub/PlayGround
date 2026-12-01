@@ -36,6 +36,9 @@ export class Game {
     this.settings = this.loadSettings();
     this.world = createWorld(this.scene);
     this.player = new Player(this);
+    // Kapalı mekânlarda neredeyse zifiri karanlık kalmasın diye yumuşak dolgu ışığı.
+    this.interiorLight = new THREE.PointLight(0xffc48a, 0, 16, 1.2);
+    this.scene.add(this.interiorLight);
     this.audio = new AudioEngine();
     this.ui = new UI(this);
 
@@ -173,6 +176,7 @@ export class Game {
     this.stats = { kills: 0, thefts: 0, lockpicks: 0, quests: 0, coinsEarned: 0, deaths: 0, distance: 0 };
     this.currentLocationName = 'Akçam Köyü';
     this.insideBuilding = false;
+    if (this.interiorLight) this.interiorLight.intensity = 0;
     this.observing = false;
     this.crouchToggled = false;
     this.autoSaveT = 0;
@@ -359,6 +363,7 @@ export class Game {
 
   quitToMenu() {
     if (this.player && this.state !== 'menu' && this.state !== 'loading') this.saveGame(false);
+    if (this.interiorLight) this.interiorLight.intensity = 0;
     this.setState('menu');
     this.audio.setMusic('menu');
     this.audio.setAmbience('village');
@@ -520,6 +525,7 @@ export class Game {
       this.updateStealth();
       this.updateDiscovery();
       this.updateLocationAndAudio(dt);
+      this.updateInteriorLight();
       this.updateSiege(dt);
       this.maybeStartSiege();
       this.ui.updateObservation();
@@ -947,6 +953,14 @@ export class Game {
       this.ambMode = amb;
       this.audio.setAmbience(amb);
     }
+  }
+
+  updateInteriorLight() {
+    if (!this.interiorLight) return;
+    const p = this.player;
+    this.interiorLight.position.set(p.pos.x, p.pos.y + 1.55, p.pos.z);
+    const target = this.insideBuilding ? 5.5 : 0;
+    this.interiorLight.intensity += (target - this.interiorLight.intensity) * 0.12;
   }
 
   updateStealth() {

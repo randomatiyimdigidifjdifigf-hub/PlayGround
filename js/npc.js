@@ -182,14 +182,16 @@ export class NPC {
   }
 
   update(dt, hours) {
+    const p = this.game.player;
+    const dToPlayer = dist(this.pos.x, this.pos.z, p.pos.x, p.pos.z);
+    // Uzaktaki karakterleri çizme; kalabalık şehirde çizim çağrılarını azaltır.
+    this.group.visible = dToPlayer < 95 || this.dialogue || this.aggro;
     if (this.dead) {
       this.deathT += dt;
       this.group.position.y = this.pos.y;
       animateHumanoid(this.model, { dead: true, deathT: this.deathT }, 0, dt);
       return;
     }
-    const p = this.game.player;
-    const dToPlayer = dist(this.pos.x, this.pos.z, p.pos.x, p.pos.z);
     this.attackCd = Math.max(0, this.attackCd - dt);
     this.seeTimer -= dt;
     if (this.seeTimer <= 0) {
